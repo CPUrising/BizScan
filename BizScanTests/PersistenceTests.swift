@@ -122,6 +122,38 @@ final class PersistenceTests: XCTestCase {
         XCTAssertEqual(try reopenedRepository.fetch(id: card.id)?.isFavorite, true)
     }
 
+    func testContactsSavedStateSurvivesReopen() throws {
+        let pair = try TestSupport.makeTemporaryContainer()
+        let directory = pair.directory
+        defer { try? FileManager.default.removeItem(at: directory) }
+
+        let url = directory.appendingPathComponent("store.sqlite")
+
+        var container: ModelContainer? = pair.container
+        var repository: SwiftDataBusinessCardRepository? = SwiftDataBusinessCardRepository(
+            context: ModelContext(container!),
+            imageStore: InMemoryImageStore()
+        )
+        var card = BusinessCard(originalImagePath: nil, name: "Alice")
+        XCTAssertNil(card.contactsSavedAt)
+        try repository?.save(card)
+
+        let savedAt = Date(timeIntervalSince1970: 1_800_000_000)
+        card.contactsSavedAt = savedAt
+        try repository?.save(card)
+
+        repository = nil
+        container = nil
+
+        let reopened = try reopenContainer(at: url)
+        let reopenedRepository = SwiftDataBusinessCardRepository(
+            context: ModelContext(reopened),
+            imageStore: InMemoryImageStore()
+        )
+
+        XCTAssertEqual(try reopenedRepository.fetch(id: card.id)?.contactsSavedAt, savedAt)
+    }
+
     func testFileImageStoreRoundTrip() throws {
         let store = FileImageStore()
         let image = TestSupport.makeImage(color: .red, size: CGSize(width: 1, height: 1))

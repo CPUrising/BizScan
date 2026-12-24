@@ -30,6 +30,8 @@ public struct BusinessCard: Identifiable, Codable, Equatable, Sendable {
     public var isFavorite: Bool
     /// 来自低置信度识别或歧义解析、需要人工复核的字段值。
     public var unverifiedValues: [String]
+    /// 最近一次成功写入系统通讯录的时间；`nil` 表示未存入。
+    public var contactsSavedAt: Date?
     public var notes: String?
 
     public var createdAt: Date
@@ -54,6 +56,7 @@ public struct BusinessCard: Identifiable, Codable, Equatable, Sendable {
         group: String? = nil,
         isFavorite: Bool = false,
         unverifiedValues: [String] = [],
+        contactsSavedAt: Date? = nil,
         notes: String? = nil,
         createdAt: Date = Date(),
         updatedAt: Date? = nil
@@ -76,6 +79,7 @@ public struct BusinessCard: Identifiable, Codable, Equatable, Sendable {
         self.group = group
         self.isFavorite = isFavorite
         self.unverifiedValues = unverifiedValues
+        self.contactsSavedAt = contactsSavedAt
         self.notes = notes
         self.createdAt = createdAt
         self.updatedAt = updatedAt ?? createdAt

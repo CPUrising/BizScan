@@ -44,14 +44,36 @@ final class SearchTagsUITests: XCTestCase {
         XCTAssertFalse(results.staticTexts["David Chen"].exists)
     }
 
-    func testT16TagIsEditableAndHiddenOnHome() {
+    func testT16FilterByTagFromHome() {
         let app = launchSeeded()
 
-        XCTAssertFalse(app.staticTexts["Customer"].exists)
+        let customerChip = app.buttons["BizScan.Home.Tag.Customer"]
+        XCTAssertTrue(customerChip.waitForExistence(timeout: 10))
+        XCTAssertEqual(customerChip.value as? String, "未选中")
+
+        customerChip.tap()
+
+        XCTAssertEqual(customerChip.value as? String, "已选中")
+        XCTAssertTrue(app.staticTexts["David Chen"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts["Alice Wu"].exists)
+        XCTAssertFalse(app.staticTexts["朱宏明"].exists)
+
+        let allChip = app.buttons["BizScan.Home.Tag.All"]
+        XCTAssertTrue(allChip.waitForExistence(timeout: 5))
+        allChip.tap()
+
+        XCTAssertTrue(app.staticTexts["Alice Wu"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["朱宏明"].exists)
+    }
+
+    func testT16TagIsShownOnDetailAndEditable() {
+        let app = launchSeeded()
 
         app.staticTexts["David Chen"].tap()
         XCTAssertTrue(app.staticTexts["名片详情"].waitForExistence(timeout: 10))
-        app.buttons["编辑"].tap()
+        XCTAssertTrue(app.staticTexts["BizScan.Detail.Tag.Customer"].waitForExistence(timeout: 5))
+
+        app.buttons["BizScan.Detail.Quick.Edit"].tap()
         XCTAssertTrue(app.navigationBars["编辑"].waitForExistence(timeout: 5))
 
         for _ in 0..<4 {
@@ -62,6 +84,6 @@ final class SearchTagsUITests: XCTestCase {
 
         app.buttons["取消"].tap()
         XCTAssertTrue(app.staticTexts["名片详情"].waitForExistence(timeout: 5))
-        XCTAssertFalse(app.staticTexts["Customer"].exists)
+        XCTAssertTrue(app.staticTexts["BizScan.Detail.Tag.Customer"].exists)
     }
 }

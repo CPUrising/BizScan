@@ -26,6 +26,7 @@ enum AppCopy {
     static let homeSearchPlaceholder = "请输入姓名/公司/职位搜索"
     static let homeEmptyHint = "点击下方相机拍摄您的第一张名片"
     static let emptyGroup = "该分组暂无名片"
+    static let emptyTag = "该标签暂无名片"
     static let unnamedCard = "未命名名片"
     static let searchPlaceholder = "搜索姓名、公司、电话、邮箱"
     static let searchEmpty = "没有找到匹配的名片"

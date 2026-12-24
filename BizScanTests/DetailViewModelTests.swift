@@ -158,6 +158,63 @@ final class DetailViewModelTests: XCTestCase {
         XCTAssertTrue(viewModel.didSaveToContacts)
         XCTAssertFalse(viewModel.isSavingToContacts)
         XCTAssertEqual(contacts.savedCards.map(\.id), [card.id])
+
+        let stored = try XCTUnwrap(try repository.fetch(id: card.id))
+        XCTAssertNotNil(stored.contactsSavedAt)
+        XCTAssertEqual(stored.updatedAt, card.updatedAt)
+    }
+
+    func testContactsSavedStateSurvivesDetailReload() async throws {
+        let card = makeCard()
+        let repository = InMemoryBusinessCardRepository(cards: [card])
+        let contacts = FakeContactsService()
+        let viewModel = DetailViewModel(
+            cardID: card.id,
+            repository: repository,
+            imageStore: InMemoryImageStore(),
+            contactsService: contacts
+        )
+        viewModel.load()
+
+        viewModel.saveToContacts()
+        try await Task.sleep(nanoseconds: 100_000_000)
+        XCTAssertTrue(viewModel.didSaveToContacts)
+
+        // 离开详情页后重新进入：新 ViewModel 只依赖已落库的记录。
+        let reopened = DetailViewModel(
+            cardID: card.id,
+            repository: repository,
+            imageStore: InMemoryImageStore(),
+            contactsService: contacts
+        )
+        reopened.load()
+
+        XCTAssertTrue(reopened.didSaveToContacts)
+        XCTAssertEqual(contacts.savedCards.count, 1)
+    }
+
+    func testEditingCardResetsContactsSavedState() async throws {
+        let card = makeCard()
+        let repository = InMemoryBusinessCardRepository(cards: [card])
+        let viewModel = DetailViewModel(
+            cardID: card.id,
+            repository: repository,
+            imageStore: InMemoryImageStore(),
+            contactsService: FakeContactsService()
+        )
+        viewModel.load()
+
+        viewModel.saveToContacts()
+        try await Task.sleep(nanoseconds: 100_000_000)
+        XCTAssertTrue(viewModel.didSaveToContacts)
+
+        viewModel.beginEditing()
+        viewModel.name = "David C. Chen"
+        viewModel.save()
+
+        XCTAssertFalse(viewModel.didSaveToContacts)
+        XCTAssertNil(viewModel.contactsSavedAt)
+        XCTAssertNil(try repository.fetch(id: card.id)?.contactsSavedAt)
     }
 
     func testSaveToContactsAlreadyExistsShowsMessage() async throws {
@@ -313,6 +370,40 @@ final class DetailViewModelTests: XCTestCase {
         viewModel.save()
         XCTAssertNil(try repository.fetch(id: card.id)?.notes)
         XCTAssertNil(viewModel.notesText)
+    }
+
+    func testSavedTagsReflectPersistedTags() throws {
+        var card = makeCard()
+        card.tags = ["Customer", "Conference"]
+        let repository = InMemoryBusinessCardRepository(cards: [card])
+        let viewModel = DetailViewModel(
+            cardID: card.id,
+            repository: repository,
+            imageStore: InMemoryImageStore(),
+            contactsService: FakeContactsService()
+        )
+
+        viewModel.load()
+        XCTAssertEqual(viewModel.savedTags, ["Customer", "Conference"])
+
+        viewModel.beginEditing()
+        viewModel.newTag = "Partner"
+        viewModel.addTag()
+        XCTAssertEqual(viewModel.savedTags, ["Customer", "Conference"])
+
+        viewModel.cancelEditing()
+        XCTAssertEqual(viewModel.savedTags, ["Customer", "Conference"])
+
+        let untagged = makeCard()
+        let untaggedRepository = InMemoryBusinessCardRepository(cards: [untagged])
+        let untaggedViewModel = DetailViewModel(
+            cardID: untagged.id,
+            repository: untaggedRepository,
+            imageStore: InMemoryImageStore(),
+            contactsService: FakeContactsService()
+        )
+        untaggedViewModel.load()
+        XCTAssertTrue(untaggedViewModel.savedTags.isEmpty)
     }
 
     func testAddTagThenSavePersistsToRepository() throws {

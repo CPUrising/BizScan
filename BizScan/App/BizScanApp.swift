@@ -129,6 +129,7 @@ struct BizScanApp: App {
                 mobiles: ["139 0000 0000"],
                 emails: ["zhu@example.edu"],
                 tags: ["Professor"],
+                contactsSavedAt: seedDate(day: 27),
                 createdAt: seedDate(day: 27)
             ),
             BusinessCard(

@@ -71,9 +71,13 @@ final class DetailViewModel {
     var didDelete = false
 
     var isSavingToContacts = false
-    var didSaveToContacts = false
+    /// 最近一次成功写入系统通讯录的时间；由名片记录持久化，重进详情后保持。
+    private(set) var contactsSavedAt: Date?
     var contactsMessage: String?
     var contactsNeedsSettings = false
+
+    /// 是否已写入系统通讯录；由持久化字段派生。
+    var didSaveToContacts: Bool { contactsSavedAt != nil }
 
     var name = ""
     var company = ""
@@ -105,6 +109,7 @@ final class DetailViewModel {
     func load() {
         do {
             card = try repository.fetch(id: cardID)
+            contactsSavedAt = card?.contactsSavedAt
             syncFields()
         } catch {
             errorMessage = error.localizedDescription
@@ -139,11 +144,14 @@ final class DetailViewModel {
         card.notes = nilIfEmpty(notes)
         card.tags = tags
         card.unverifiedValues = retainedUnverifiedValues(in: card)
+        // 名片字段变更后，通讯录中的副本不再对应当前数据，复位「已存入」标记。
+        card.contactsSavedAt = nil
         card.touch()
 
         do {
             try repository.save(card)
             self.card = card
+            contactsSavedAt = nil
             isEditing = false
         } catch {
             errorMessage = error.localizedDescription
@@ -170,7 +178,7 @@ final class DetailViewModel {
                 let result = try await contactsService.save(card)
                 switch result {
                 case .saved:
-                    didSaveToContacts = true
+                    try markSavedToContacts(card)
                 case .alreadyExists:
                     contactsMessage = AppCopy.contactsAlreadyExists
                 }
@@ -180,6 +188,16 @@ final class DetailViewModel {
                 contactsMessage = error.localizedDescription
             }
         }
+    }
+
+    /// 记录已写入系统通讯录的时间戳并落库，使「已存入」状态跨详情重入保持。
+    /// 只更新 `contactsSavedAt`，不改 `updatedAt`。
+    private func markSavedToContacts(_ card: BusinessCard) throws {
+        var updated = card
+        updated.contactsSavedAt = Date()
+        try repository.save(updated)
+        self.card = updated
+        contactsSavedAt = updated.contactsSavedAt
     }
 
     func toggleFavorite() {
@@ -238,6 +256,11 @@ final class DetailViewModel {
 
     var groupDisplayName: String {
         card?.group ?? AppCopy.ungrouped
+    }
+
+    /// 详情页只读展示的已保存标签，与编辑态草稿 `tags` 区分。
+    var savedTags: [String] {
+        card?.tags ?? []
     }
 
     var isFavorite: Bool {

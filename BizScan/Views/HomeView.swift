@@ -23,6 +23,9 @@ struct HomeView: View {
                     searchField
                     if let viewModel {
                         groupBar(viewModel)
+                        if !viewModel.tags.isEmpty {
+                            tagBar(viewModel)
+                        }
                     }
                     Rectangle()
                         .fill(Theme.dividerWeak)
@@ -161,7 +164,7 @@ struct HomeView: View {
             if viewModel.cards.isEmpty {
                 HomeEmptyState()
             } else if viewModel.visibleCards.isEmpty {
-                Text(AppCopy.emptyGroup)
+                Text(viewModel.emptyFilterMessage)
                     .font(.system(size: 14))
                     .foregroundStyle(Theme.textSecondary)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -262,6 +265,53 @@ struct HomeView: View {
         }
         .padding(.horizontal, Theme.Layout.screenPadding)
         .frame(height: Theme.Layout.groupBarHeight)
+    }
+
+    private func tagBar(_ viewModel: HomeViewModel) -> some View {
+        ScrollView(.horizontal) {
+            HStack(spacing: 8) {
+                tagChip(
+                    title: AppCopy.allTags,
+                    selected: viewModel.selectedTag == nil,
+                    identifier: "BizScan.Home.Tag.All"
+                ) {
+                    viewModel.selectTag(nil)
+                }
+                ForEach(viewModel.tags, id: \.self) { tag in
+                    tagChip(
+                        title: tag,
+                        selected: viewModel.selectedTag?.caseInsensitiveCompare(tag) == .orderedSame,
+                        identifier: "BizScan.Home.Tag.\(tag)"
+                    ) {
+                        viewModel.selectTag(tag)
+                    }
+                }
+            }
+            .padding(.horizontal, Theme.Layout.screenPadding)
+        }
+        .scrollIndicators(.hidden)
+        .frame(height: 44)
+    }
+
+    private func tagChip(
+        title: String,
+        selected: Bool,
+        identifier: String,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(.system(size: 13, weight: selected ? .semibold : .regular))
+                .foregroundStyle(selected ? Color.white : Theme.textSecondary)
+                .padding(.horizontal, 12)
+                .frame(height: 30)
+                .background(
+                    Capsule().fill(selected ? Theme.blue : Theme.control)
+                )
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier(identifier)
+        .accessibilityValue(selected ? "已选中" : "未选中")
     }
 
     private var scanButton: some View {

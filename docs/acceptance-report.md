@@ -29,6 +29,10 @@
 
 UI 26 项构成：`LaunchUITests` 1、`CaptureUITests` 2、`CardListUITests` 9、`DetailUITests` 8、`SearchTagsUITests` 3、`PersistenceUITests` 1、`DetectionUITests` 2。
 
+增量基线（2026-12-24，`0023-tag-browsing` 同伴评审高优先项修复）：macOS 27.0 (26A428) + Xcode 26.3 (17C529) + iPhone 16 / iOS 18.0；`BizScanCore` 69 + `BizScanTests` 94（2 项本机真实名片素材未提供，跳过）+ `BizScanUITests` 29（含临时截图用例 `SnapshotUITests` 1 项），0 失败；证据 [`verify/0023-tag-browsing.md`](verify/0023-tag-browsing.md)。该增量只改变 T16 的标签查看行为并补充相应证据，其余 Txx 的类别与结论沿用第 5 节。
+
+增量基线（2026-12-24，`0024-contacts-save-persistence` 同伴评审 §5.2 第二条高优先项修复）：同一环境；`BizScanCore` 70 + `BizScanTests` 97（2 项跳过）+ `BizScanUITests` 30，0 失败；证据 [`verify/0024-contacts-save-persistence.md`](verify/0024-contacts-save-persistence.md)。该增量只改变 T31 的「已存入」状态持久化与编辑后复位，并关闭 `verification-debt.md` K2，其余 Txx 的类别与结论沿用第 5 节。
+
 ## 3. 结论汇总
 
 | 类别 | 数量 | 含义 | 是否计入通过率 |
@@ -72,7 +76,7 @@ UI 26 项构成：`LaunchUITests` 1、`CaptureUITests` 2、`CardListUITests` 9�
 | T13 | 打开名片 → 显示全部字段 | A | `DetailUITests.testT13OpenDetailShowsSavedFields`、`DetailUITests.testT13EmptyFieldsAreNotShown` | — |
 | T14 | 编辑姓名/公司 → 保存 → 更新 | A | `DetailUITests.testT14EditNamePersistsInDetail` | — |
 | T15 | 搜索姓名 / 公司 | A | `SearchTagsUITests.testT15SearchByName`、`testT15SearchByCompany` | — |
-| T16 | 添加标签 → 编辑页可见 | A | `SearchTagsUITests.testT16TagIsEditableAndHiddenOnHome`、`RepositoryTests.testTagCreationIsCaseInsensitive` | 标签删除按钮无 UI 断言，由 `RepositoryTests.testDeleteTagRemovesItFromCards` 覆盖 |
+| T16 | 添加标签 → 按标签查看 → 编辑页/详情可见 | A | `SearchTagsUITests.testT16FilterByTagFromHome`、`testT16TagIsShownOnDetailAndEditable`、`DetailUITests.testDetailShowsSavedTags`、`HomeViewModelTests.testTagFilterShowsOnlyTaggedCards`、`testTagFilterCombinesWithGroupFilter`、`testReloadResetsTagSelectionWhenTagIsDeleted`、`RepositoryTests.testTagCreationIsCaseInsensitive` | 标签删除按钮无 UI 断言，由 `RepositoryTests.testDeleteTagRemovesItFromCards` 覆盖 |
 | T17 | 删除名片 → 从列表消失 | A | `CardListUITests.testT17DeleteCardRemovesItFromList` | — |
 | T18 | Kill App → 重启 → 数据保持 | A | `PersistenceUITests.testT18DataSurvivesRelaunch`、`PersistenceTests.testT18DataSurvivesContainerReopen`、`testT18TagsSurviveReopen` | 模拟器 `terminate` 等价于进程终止；未在真机复跑 |
 | T19 | 导出 → 字段映射正确 | B | `VCardBuilderTests.testT19FieldMapping`、`VCardExporterTests`（5 项） | 系统分享面板未验证，落盘内容正确 |
@@ -87,7 +91,7 @@ UI 26 项构成：`LaunchUITests` 1、`CaptureUITests` 2、`CardListUITests` 9�
 | T28 | 查看原图 | A | `DetailUITests.testT28ViewOriginalImage` | — |
 | T29 | 低置信度字段展示待核对 | A | `DetailUITests.testT29ReviewBadgeIsShown`、`DetailViewModelTests.testContactEntriesCarryReviewFlag`、`UnverifiedValueDetectorTests` | — |
 | T30 | 编辑修正后待核对消失 | B | `DetailViewModelTests.testSavingCorrectedValueClearsReviewFlag`、`ReviewViewModelTests.testCorrectedValueClearsUnverifiedFlag` | 功能已完成；手机号为多行 `TextField`，Form 中无法稳定取得焦点，UI 断言未落地 |
-| T31 | 存入通讯录成功 | B | `DetailViewModelTests.testSaveToContactsSuccessDisablesButton`、`ContactsMapperTests`（5 项） | 真实写入系统通讯录未验证 |
+| T31 | 存入通讯录成功 | B | `DetailUITests.testT31SavedToContactsStatePersists`、`DetailViewModelTests.testSaveToContactsSuccessDisablesButton`、`testContactsSavedStateSurvivesDetailReload`、`testEditingCardResetsContactsSavedState`、`PersistenceTests.testContactsSavedStateSurvivesReopen`、`ContactsMapperTests`（5 项） | 真实写入系统通讯录未验证；「已存入」状态持久化与编辑后复位为 A 类（`0024`） |
 | T32 | 通讯录权限拒绝 | B | `DetailViewModelTests.testSaveToContactsDeniedNeedsSettings` | 权限弹窗交互未验证 |
 | T33 | 重复联系人提示 | B | `DetailViewModelTests.testSaveToContactsAlreadyExistsShowsMessage`、`ContactsMapperTests.testComparableValuesNormalizePhonesAndEmails` | 真实通讯录比对未验证 |
 | T34 | 手动新建无原图名片 | A | `CardListUITests.testT34CreateCardManually` | UI 只录入姓名，手机号由 L2 覆盖 |

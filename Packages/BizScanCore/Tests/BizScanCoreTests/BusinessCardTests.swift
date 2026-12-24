@@ -63,4 +63,9 @@ final class BusinessCardTests: XCTestCase {
         XCTAssertTrue(card.emails.isEmpty)
         XCTAssertTrue(card.tags.isEmpty)
     }
+
+    func testContactsSavedAtDefaultsToNil() {
+        let card = BusinessCard(originalImagePath: "cards/original.jpg")
+        XCTAssertNil(card.contactsSavedAt)
+    }
 }

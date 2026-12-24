@@ -27,6 +27,7 @@ final class BusinessCardEntity {
     var groupName: String?
     var isFavorite: Bool = false
     var unverifiedValues: [String] = []
+    var contactsSavedAt: Date?
     var notes: String?
 
     var createdAt: Date
@@ -51,6 +52,7 @@ final class BusinessCardEntity {
         self.groupName = card.group
         self.isFavorite = card.isFavorite
         self.unverifiedValues = card.unverifiedValues
+        self.contactsSavedAt = card.contactsSavedAt
         self.notes = card.notes
         self.createdAt = card.createdAt
         self.updatedAt = card.updatedAt
@@ -76,6 +78,7 @@ final class BusinessCardEntity {
             group: groupName,
             isFavorite: isFavorite,
             unverifiedValues: unverifiedValues,
+            contactsSavedAt: contactsSavedAt,
             notes: notes,
             createdAt: createdAt,
             updatedAt: updatedAt
@@ -100,6 +103,7 @@ final class BusinessCardEntity {
         groupName = card.group
         isFavorite = card.isFavorite
         unverifiedValues = card.unverifiedValues
+        contactsSavedAt = card.contactsSavedAt
         notes = card.notes
         createdAt = card.createdAt
         updatedAt = card.updatedAt

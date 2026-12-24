@@ -121,6 +121,9 @@ struct DetailView: View {
                     VStack(spacing: 8) {
                         profileCard(viewModel, proxy: proxy)
                         groupRow(viewModel)
+                        if !viewModel.savedTags.isEmpty {
+                            tagsRow(viewModel.savedTags)
+                        }
                         if let notes = viewModel.notesText {
                             notesCard(notes)
                                 .id("detail-notes")
@@ -353,6 +356,36 @@ struct DetailView: View {
         .accessibilityIdentifier("BizScan.Detail.Group")
     }
 
+    private func tagsRow(_ tags: [String]) -> some View {
+        HStack(spacing: 16) {
+            Image(systemName: "tag")
+                .font(.system(size: 16))
+                .foregroundStyle(Theme.textTertiaryDetail)
+                .frame(width: 20, height: 20)
+            ScrollView(.horizontal) {
+                HStack(spacing: 8) {
+                    ForEach(tags, id: \.self) { tag in
+                        Text(tag)
+                            .font(.system(size: 13))
+                            .foregroundStyle(Theme.textSecondaryDetail)
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 5)
+                            .background(
+                                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                    .fill(Theme.control)
+                            )
+                            .accessibilityIdentifier("BizScan.Detail.Tag.\(tag)")
+                    }
+                }
+            }
+            .scrollIndicators(.hidden)
+        }
+        .padding(.horizontal, 24)
+        .frame(height: 56)
+        .background(Theme.surface)
+        .accessibilityIdentifier("BizScan.Detail.Tags")
+    }
+
     private func notesCard(_ notes: String) -> some View {
         VStack(alignment: .leading, spacing: 9) {
             Text(AppCopy.notesTitle)
@@ -492,6 +525,7 @@ struct DetailView: View {
         .padding(.vertical, 16)
         .background(Theme.surface)
         .accessibilityIdentifier("BizScan.Detail.SaveToContacts")
+        .accessibilityValue(viewModel.didSaveToContacts ? AppCopy.contactsSaved : AppCopy.saveToContacts)
     }
 
     private func footerTitle(_ viewModel: DetailViewModel) -> String {

@@ -138,4 +138,74 @@ final class HomeViewModelTests: XCTestCase {
         XCTAssertEqual(viewModel.visibleCards.map(\.name), ["Alice"])
         XCTAssertEqual(try repository.fetch(id: card.id)?.group, "客户")
     }
+
+    func testTagFilterShowsOnlyTaggedCards() throws {
+        let customer = makeCard(name: "Alice", tags: ["Customer"], updatedAt: 100)
+        let partner = makeCard(name: "Bob", tags: ["Partner"], updatedAt: 200)
+        let repository = InMemoryBusinessCardRepository(
+            cards: [customer, partner],
+            tags: ["Customer", "Partner"]
+        )
+        let viewModel = HomeViewModel(repository: repository, imageStore: InMemoryImageStore())
+
+        viewModel.reload()
+        XCTAssertEqual(viewModel.tags, ["Customer", "Partner"])
+        XCTAssertEqual(viewModel.visibleCards.count, 2)
+
+        viewModel.selectTag("customer")
+
+        XCTAssertEqual(viewModel.visibleCards.map(\.name), ["Alice"])
+
+        viewModel.selectTag(nil)
+
+        XCTAssertEqual(viewModel.visibleCards.count, 2)
+    }
+
+    func testTagFilterCombinesWithGroupFilter() throws {
+        let matching = makeCard(name: "Alice", tags: ["Customer"], group: "客户", updatedAt: 100)
+        let otherGroup = makeCard(name: "Bob", tags: ["Customer"], group: "合作伙伴", updatedAt: 200)
+        let otherTag = makeCard(name: "Carol", tags: ["Partner"], group: "客户", updatedAt: 300)
+        let repository = InMemoryBusinessCardRepository(cards: [matching, otherGroup, otherTag])
+        let viewModel = HomeViewModel(repository: repository, imageStore: InMemoryImageStore())
+
+        viewModel.reload()
+        viewModel.selectGroup("客户")
+        viewModel.selectTag("Customer")
+
+        XCTAssertEqual(viewModel.visibleCards.map(\.name), ["Alice"])
+
+        viewModel.selectTag(nil)
+
+        XCTAssertEqual(Set(viewModel.visibleCards.map(\.name)), ["Alice", "Carol"])
+    }
+
+    func testReloadResetsTagSelectionWhenTagIsDeleted() throws {
+        let card = makeCard(name: "Alice", tags: ["Customer"], updatedAt: 100)
+        let repository = InMemoryBusinessCardRepository(cards: [card], tags: ["Customer"])
+        let viewModel = HomeViewModel(repository: repository, imageStore: InMemoryImageStore())
+
+        viewModel.reload()
+        viewModel.selectTag("Customer")
+        XCTAssertEqual(viewModel.visibleCards.map(\.name), ["Alice"])
+
+        try repository.deleteTag("Customer")
+        viewModel.reload()
+
+        XCTAssertNil(viewModel.selectedTag)
+        XCTAssertTrue(viewModel.tags.isEmpty)
+        XCTAssertEqual(viewModel.visibleCards.count, 1)
+    }
+
+    func testEmptyFilterMessageFollowsSelectedFilter() throws {
+        let card = makeCard(name: "Alice", tags: ["Customer"], group: "客户", updatedAt: 100)
+        let repository = InMemoryBusinessCardRepository(cards: [card])
+        let viewModel = HomeViewModel(repository: repository, imageStore: InMemoryImageStore())
+
+        viewModel.reload()
+        XCTAssertEqual(viewModel.emptyFilterMessage, AppCopy.emptyGroup)
+
+        viewModel.selectTag("Customer")
+
+        XCTAssertEqual(viewModel.emptyFilterMessage, AppCopy.emptyTag)
+    }
 }

@@ -34,7 +34,7 @@ B 类不得写成"通过"或"部分通过"；中间态在本表中不存在。
 | T13 | 打开名片 → 显示全部字段 | `specs/card-detail` → `T13 Detail` | `DetailUITests.testT13OpenDetailShowsSavedFields`、`testT13EmptyFieldsAreNotShown` | A | — |
 | T14 | 编辑姓名/公司 → 保存 → 更新 | `specs/card-detail` → `T14 Edit` | `DetailUITests.testT14EditNamePersistsInDetail` | A | — |
 | T15 | 搜索姓名/公司 → 返回正确名片 | `specs/search-tags` → `T15 按姓名搜索` / `按公司与号码搜索` | `SearchTagsUITests.testT15SearchByName`、`testT15SearchByCompany` | A | — |
-| T16 | 添加标签 → 编辑页可见 | `specs/search-tags` → `T16 添加标签并保留在编辑页` | `SearchTagsUITests.testT16TagIsEditableAndHiddenOnHome`、`RepositoryTests.testTagCreationIsCaseInsensitive` | A | 标签删除按钮无 UI 断言，由 `RepositoryTests.testDeleteTagRemovesItFromCards` 覆盖 |
+| T16 | 添加标签 → 按标签查看 → 编辑页/详情可见 | `specs/search-tags` → `T16 添加标签并保留在编辑页` / `T16 按标签查看` / `标签与分组筛选叠加`<br>`specs/card-detail` → `长文本与标签展示` | `SearchTagsUITests.testT16FilterByTagFromHome`、`testT16TagIsShownOnDetailAndEditable`、`DetailUITests.testDetailShowsSavedTags`、`HomeViewModelTests.testTagFilterShowsOnlyTaggedCards`、`testTagFilterCombinesWithGroupFilter`、`testReloadResetsTagSelectionWhenTagIsDeleted`、`RepositoryTests.testTagCreationIsCaseInsensitive` | A | 标签删除按钮无 UI 断言，由 `RepositoryTests.testDeleteTagRemovesItFromCards` 覆盖 |
 | T17 | 删除名片 → 从列表消失 | `specs/card-list` → `T17 Delete` | `CardListUITests.testT17DeleteCardRemovesItFromList` | A | — |
 | T18 | Kill App → 重启 → 数据保持 | `specs/persistence` → `T18 Kill App 后重启` | `PersistenceUITests.testT18DataSurvivesRelaunch`、`PersistenceTests.testT18DataSurvivesContainerReopen`、`testT18TagsSurviveReopen` | A | 模拟器 `terminate` 等价于进程终止；未在真机复跑 |
 | T19 | 导出联系人/VCF → 字段映射正确 | `specs/export` → `T19 导出单张名片为 vCard` | `VCardBuilderTests.testT19FieldMapping`、`VCardExporterTests`（5 项） | B | 系统分享面板未验证（清单第 8 节） |
@@ -51,7 +51,7 @@ B 类不得写成"通过"或"部分通过"；中间态在本表中不存在。
 | T30 | 编辑修正后待核对消失 | `specs/card-detail` → `T30 编辑修正后标记消失`<br>`specs/card-model` → `修正后不再标记` | `DetailViewModelTests.testSavingCorrectedValueClearsReviewFlag`、`ReviewViewModelTests.testCorrectedValueClearsUnverifiedFlag` | B | 功能已完成；手机号为多行 `TextField`，Form 中无法稳定取得焦点，UI 断言未落地 |
 | T34 | 主页「+」→ 手动新建无原图名片 | `specs/card-list` → `T34 手动新建并保存`<br>`specs/card-model` → `T34 手动新建允许无原图` | `CardListUITests.testT34CreateCardManually`、`NewCardViewModelTests.testSaveCreatesCardWithoutImage`、`testNoGroupKeepsNilGroup` | A | UI 只录入姓名，手机号由 L2 覆盖 |
 | T35 | 手动新建空卡 → 二次确认 | `specs/card-list` → `T35 手动新建空卡需确认` | `CardListUITests.testT35EmptyManualCardRequiresConfirmation`、`NewCardViewModelTests.testEmptyCardRequiresConfirmation` | A | — |
-| T31 | 存入通讯录成功 | `specs/card-detail` → `T31 存入通讯录成功` | `DetailViewModelTests.testSaveToContactsSuccessDisablesButton`、`ContactsMapperTests`（5 项） | B | 真实写入系统通讯录未验证（清单第 8b 节） |
+| T31 | 存入通讯录成功 | `specs/card-detail` → `T31 存入通讯录成功`、`T31 已存入状态持久化`、`T31 编辑后复位`<br>`specs/card-model` → `通讯录存入标记` | `DetailUITests.testT31SavedToContactsStatePersists`、`DetailViewModelTests.testSaveToContactsSuccessDisablesButton`、`testContactsSavedStateSurvivesDetailReload`、`testEditingCardResetsContactsSavedState`、`PersistenceTests.testContactsSavedStateSurvivesReopen`、`ContactsMapperTests`（5 项） | B | 真实写入系统通讯录未验证（清单第 8b 节）；「已存入」状态持久化与编辑后复位为 A 类（L2 + UI） |
 | T32 | 通讯录权限拒绝 | `specs/card-detail` → `T32 权限拒绝时引导设置` | `DetailViewModelTests.testSaveToContactsDeniedNeedsSettings` | B | 权限弹窗交互未验证（清单第 8b 节） |
 | T33 | 重复联系人提示 | `specs/card-detail` → `T33 重复联系人提示已存在` | `DetailViewModelTests.testSaveToContactsAlreadyExistsShowsMessage`、`ContactsMapperTests.testComparableValuesNormalizePhonesAndEmails` | B | 真实通讯录比对未验证（清单第 8b 节） |
 

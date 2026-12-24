@@ -42,10 +42,10 @@
 |---|---|---|---|---|
 | `Persistence/BusinessCardRepository` | T12/T17/T18、重启保持、文件清理 | `RepositoryTests`（6）+ `PersistenceTests`（6）+ `PersistenceUITests`（1） | A | 真机 kill 未复跑；模拟器 `terminate/relaunch` 等价覆盖 |
 | `ViewModels/ReviewViewModel` | T11 校正落库、T12 首次保存写图、空名片二次确认、连点不重复、仅传真号不判空 | `ReviewViewModelTests` | A | `0011`/`0021`；校正页 UI 未自动化 |
-| `ViewModels/DetailViewModel` | 详情字段、收藏、快捷操作 URL、头像首字、备注增删改、通讯录状态机 | `DetailViewModelTests`（9） | A | `0011`/`0020`/`0022` |
-| `Views/DetailView` | 自定义顶栏、快捷操作、原图查看、收藏、待核对标签、底部按钮 | `DetailUITests`（8） | A | `0020`/`0021`/`0022`；外部 App 调起未验证 |
+| `ViewModels/DetailViewModel` | 详情字段、收藏、快捷操作 URL、头像首字、备注增删改、已保存标签、通讯录状态机 | `DetailViewModelTests`（10） | A | `0011`/`0020`/`0022`/`0023` |
+| `Views/DetailView` | 自定义顶栏、快捷操作、原图查看、收藏、待核对标签、标签展示、底部按钮 | `DetailUITests`（9） | A | `0020`/`0021`/`0022`/`0023`；外部 App 调起未验证 |
 | 待核对标记（T30） | 编辑修正后标签消失 | `DetailViewModelTests.testSavingCorrectedValueClearsReviewFlag`、`ReviewViewModelTests.testCorrectedValueClearsUnverifiedFlag` | B | 功能已完成；手机号为多行 `TextField`，Form 中无法稳定取得焦点，UI 断言未落地 |
-| `ViewModels/HomeViewModel` | 列表排序、删除、日期分组、分组筛选与移动 | `HomeViewModelTests`（7） | A | `0011`/`0017`/`0019` |
+| `ViewModels/HomeViewModel` | 列表排序、删除、日期分组、分组筛选与移动、按标签筛选 | `HomeViewModelTests`（11） | A | `0011`/`0017`/`0019`/`0023` |
 | `Views/HomeView` | 深色外观、日期分组、常驻入口、行菜单删除 | `CardListUITests`（9）/ `LaunchUITests`（1） | A | `0019`；深色配色未做像素级断言 |
 | `ViewModels/GroupViewModel` | 分组计数、新建去重、重命名冲突、删除后计数 | `GroupViewModelTests`（4） | A | `0017` |
 | `ViewModels/NewCardViewModel` | 无图保存、空卡确认、分组写入、标签编辑 | `NewCardViewModelTests`（4） | A | `0018` |
@@ -59,7 +59,7 @@
 | OCR/字段准确率基线 | 字段级精确率/召回率、虚构字段计数 | `OCREvaluationTests`（15 例合成） | A | `0014`；样本 < 30 只报绝对值 |
 | 真实名片准确率基线 | 真实拍摄条件下的字段指标 | `RealCardEvaluationTests`（14 例本机名片） | A | `0015`；检测 11/14、OCR 12/14；图片不入库 |
 | `Services/VCardExporter` | 文件写出与分享 | `VCardExporterTests`（5） | B | 落盘内容正确；系统分享面板未验证 |
-| `Views/*` + `ViewModels/*` | T01–T35 全链路 | 7 个 UI 测试套件，26 项 | A | `0021`/`0022` 基线全绿；逐项见 `acceptance-report.md` |
+| `Views/*` + `ViewModels/*` | T01–T35 全链路 | 8 个 UI 测试套件（含临时 `SnapshotUITests`），30 项 | A | `0021`/`0022`/`0023`/`0024` 基线全绿；逐项见 `acceptance-report.md` |
 | `BizScanApp` 种子数据 | 确定性初始状态 | `-ui-testing-seed` 注入 3 张名片 | A | T13–T25、T34–T35 已用种子数据跑通 |
 | `project.yml` | XcodeGen 生成与编译 | `xcodebuild build` | A | 编译 0 error（`0010`） |
 
@@ -70,7 +70,7 @@
 | 编号 | 现象 | 影响 | 状态 |
 |---|---|---|---|
 | K1 | `ReviewViewModel.isEmptyCard` 未统计 `faxes`，仅含传真号的名片会被判为空卡并触发二次确认 | T20「空名片保存」的判定边界 | 已修复，`local-20261106` 补测通过 |
-| K2 | 存入通讯录后「已存入」状态不持久化，重进详情会复位 | 重复点击防护仅限当前页面 | 设计未定义，`0022` D4 登记 |
+| K2 | 存入通讯录后「已存入」状态不持久化，重进详情会复位 | 重复点击防护仅限当前页面 | 已修复（`0024-contacts-save-persistence`）：状态落库到 `contactsSavedAt`，重进详情/重启后保持；编辑保存后复位 |
 
 ## 4. 环境不可达（B 类明细与 C 类基准缺口）
 
@@ -87,7 +87,7 @@
 | T12 扫描保存 → 列表 | 需相机入口 | 保存写图与记录、手动新建后列表更新 | 扫描保存后的列表跳转 | 随 T04 一并执行 |
 | T19 分享面板 | 系统分享 UI | vCard 生成与落盘内容 | 分享面板展示与「存储到文件」 | 清单第 8 节 |
 | T30 待核对消失 | 多行 `TextField` 焦点不稳定 | 保存时清除标记的两条 L2 路径 | 编辑页内修正的 UI 断言 | 若需自动化，需改造输入控件 |
-| T31–T33 通讯录 | 模拟器无通讯录数据库 | 字段映射、权限状态机、去重判定 | 真实写入/拒绝/重复比对 | 清单第 8b 节 |
+| T31–T33 通讯录 | 模拟器无通讯录数据库 | 字段映射、权限状态机、去重判定、「已存入」状态持久化（`0024`） | 真实写入/拒绝/重复比对 | 清单第 8b 节 |
 
 ### 4.2 C 类：基准与资产缺口
 

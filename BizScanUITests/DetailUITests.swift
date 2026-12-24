@@ -107,6 +107,39 @@ final class DetailUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["原始识别内容，可在编辑中修正"].exists)
     }
 
+    func testDetailShowsSavedTags() {
+        let app = launchSeeded()
+        openDavid(app)
+
+        XCTAssertTrue(app.staticTexts["BizScan.Detail.Tag.Customer"].waitForExistence(timeout: 5))
+
+        app.buttons["BizScan.Detail.Back"].tap()
+        XCTAssertTrue(app.buttons["BizScan.Home.Add"].waitForExistence(timeout: 10))
+
+        app.staticTexts["Alice Wu"].tap()
+        XCTAssertTrue(app.staticTexts["名片详情"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["BizScan.Detail.Tag.Partner"].waitForExistence(timeout: 5))
+    }
+
+    func testT31SavedToContactsStatePersists() {
+        let app = launchSeeded()
+
+        app.staticTexts["朱宏明"].tap()
+        XCTAssertTrue(app.staticTexts["名片详情"].waitForExistence(timeout: 10))
+        let saveToContacts = app.buttons["BizScan.Detail.SaveToContacts"]
+        XCTAssertTrue(saveToContacts.waitForExistence(timeout: 5))
+        XCTAssertEqual(saveToContacts.value as? String, "已存入")
+        XCTAssertFalse(saveToContacts.isEnabled)
+
+        app.buttons["BizScan.Detail.Back"].tap()
+        XCTAssertTrue(app.buttons["BizScan.Home.Add"].waitForExistence(timeout: 10))
+
+        app.staticTexts["朱宏明"].tap()
+        XCTAssertTrue(app.staticTexts["名片详情"].waitForExistence(timeout: 10))
+        XCTAssertEqual(app.buttons["BizScan.Detail.SaveToContacts"].value as? String, "已存入")
+        XCTAssertFalse(app.buttons["BizScan.Detail.SaveToContacts"].isEnabled)
+    }
+
     func testT28ViewOriginalImage() {
         let app = launchSeeded()
         openDavid(app)

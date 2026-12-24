@@ -11,9 +11,11 @@ final class HomeViewModel {
 
     private(set) var cards: [BusinessCard] = []
     private(set) var groups: [String] = []
+    private(set) var tags: [String] = []
     private(set) var isLoading = false
 
     var selectedGroup: String?
+    var selectedTag: String?
     var errorMessage: String?
 
     init(repository: BusinessCardRepository, imageStore: ImageStoring) {
@@ -22,8 +24,16 @@ final class HomeViewModel {
     }
 
     var visibleCards: [BusinessCard] {
-        guard let selectedGroup else { return cards }
-        return cards.filter { $0.group?.caseInsensitiveCompare(selectedGroup) == .orderedSame }
+        var result = cards
+        if let selectedTag {
+            result = TagStore(tags: tags).cards(result, taggedWith: selectedTag)
+        }
+        guard let selectedGroup else { return result }
+        return result.filter { $0.group?.caseInsensitiveCompare(selectedGroup) == .orderedSame }
+    }
+
+    var emptyFilterMessage: String {
+        selectedTag == nil ? AppCopy.emptyGroup : AppCopy.emptyTag
     }
 
     var sections: [HomeCardSection] {
@@ -54,9 +64,14 @@ final class HomeViewModel {
         do {
             cards = try repository.fetchAll()
             groups = try repository.allGroups()
+            tags = try repository.allTags()
             if let selectedGroup,
                !groups.contains(where: { $0.caseInsensitiveCompare(selectedGroup) == .orderedSame }) {
                 self.selectedGroup = nil
+            }
+            if let selectedTag,
+               !tags.contains(where: { $0.caseInsensitiveCompare(selectedTag) == .orderedSame }) {
+                self.selectedTag = nil
             }
             errorMessage = nil
         } catch {
@@ -75,6 +90,10 @@ final class HomeViewModel {
 
     func selectGroup(_ group: String?) {
         selectedGroup = group
+    }
+
+    func selectTag(_ tag: String?) {
+        selectedTag = tag
     }
 
     func move(_ card: BusinessCard, to group: String?) {
